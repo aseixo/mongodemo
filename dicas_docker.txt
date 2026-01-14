@@ -1,0 +1,70 @@
+docker pull mongo:6.0
+
+docker run --name mongo -p 27018:27017 -d mongo
+
+-- Vemos imaxes a correr no docker
+docker ps
+
+--Idem logs
+docker logs mongo
+
+-- NECESARIO CREAR VOLUMES PARA PERSISTENCIA DE DATOS NO DOCKER
+docker volume create mongodb
+
+docker run --name mongodb \
+  -p 27017:27017 \
+  -v mongodb:/data/db \
+  -d mongo
+
+--IMPORTANTE: parar o anterior e eliminalo para deixar o que empregue volumes
+
+1. Parar o proceso do colector
+docker stop mongodb (ou como se chamase)
+
+2. Eliminar o colector para liberar o nome
+docker rm mongodb (o nome anterior para o apagar definitivamente)
+3. Lanzar o novo
+docker run --name mongodb -p 27017:27017 -v mongodb:/data/db -d mongo
+
+4. Verificar o anterior
+ docker inspect mongodb --format='{{json .Mounts}}'
+
+-- OUTROS RECURSOS
+
+--Maven
+<dependency>
+    <groupId>org.mongodb</groupId>
+    <artifactId>mongodb-driver-sync</artifactId>
+    <version>4.11.1</version>
+</dependency>
+
+ <!-- MongoDB BSON -->
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>bson</artifactId>
+            <version>4.11.1</version>
+        </dependency>
+
+        <!-- Logging -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.9</version>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.9</version>
+        </dependency>
+
+-- Verificación de datos vía docker
+Para estar 100% seguro de que Docker gardou os datos, podes entrar "dentro" do colector e usar a terminal de MongoDB (mongosh):
+
+    Entra no colector:
+        docker exec -it o-nome-do-teu-colector mongosh
+    Lista as bases de datos:
+        show dbs (debería aparecer probaDB).
+    Entra na base de datos:
+        use probaDB
+    Mira os datos:
+        db.usuarios.find()
